@@ -489,108 +489,84 @@ def determine_verdict(results):
 def scan(value):
 
     kind = identify_input(value)
-
     domain = get_domain(value, kind)
 
     if not domain:
-
         print("Invalid input.")
         return
 
     root = get_root_domain(domain)
-
-    print("\n" + "=" * 55)
-    print("     REAL EMAIL & URL THREAT INVESTIGATION")
-    print("=" * 55)
-
-    print("Input type:", kind)
-    print("Domain:", domain)
-    print("Registered domain:", root)
-
     results = {}
 
-    print("\nInvestigating DNS...")
+    # Run the existing checks and store their results.
+    print("\\nScanning input... Please wait.")
 
+    print("Investigating DNS...")
     results["DNS"] = dns_check(domain)
 
-    display_result(
-        "DNS REPORT",
-        results["DNS"]
-    )
-
-    print("\nInvestigating domain registration...")
-
+    print("Investigating domain registration...")
     results["RDAP"] = rdap_check(root)
 
-    display_result(
-        "RDAP REPORT",
-        results["RDAP"]
-    )
-
-    print("\nInvestigating VirusTotal domain reputation...")
-
+    print("Investigating VirusTotal domain reputation...")
     results["VirusTotal"] = vt_domain_check(root)
 
-    display_result(
-        "VIRUSTOTAL DOMAIN REPORT",
-        results["VirusTotal"]
-    )
-
     if kind == "URL":
-
         url = value
 
         if "://" not in url:
             url = "https://" + url
 
-        print("\nChecking Google Safe Browsing...")
-
+        print("Checking Google Safe Browsing...")
         results["Google"] = google_check(url)
 
-        display_result(
-            "GOOGLE SAFE BROWSING REPORT",
-            results["Google"]
-        )
-
-        print("\nChecking VirusTotal URL...")
-
+        print("Checking VirusTotal URL...")
         results["VirusTotal URL"] = vt_url_check(url)
 
-        display_result(
-            "VIRUSTOTAL URL REPORT",
-            results["VirusTotal URL"]
-        )
-
+    # Calculate the verdict after the checks finish.
     verdict, reasons = determine_verdict(results)
 
-    print("\n" + "=" * 55)
-    print("             FINAL ANALYSIS")
+    # Display the final result before technical details.
+    print("\\n" + "=" * 55)
+    print("                 CYBERSHIELD")
+    print("                 SCAN RESULTS")
     print("=" * 55)
 
+    print("\\nFINAL VERDICT:")
+    print(verdict)
+
+    print("\\nWHY THIS RESULT?")
+
+    for number, reason in enumerate(reasons, 1):
+        print(f"{number}. {reason}")
+
+    print("\\nSCAN SUMMARY")
     print("Input:", value)
     print("Type:", kind)
     print("Domain:", domain)
-    print("VERDICT:", verdict)
-
-    print("\nWHY THIS RESULT?")
-
-    for number, reason in enumerate(reasons, 1):
-
-        print(f"{number}. {reason}")
+    print("Registered domain:", root)
 
     if kind == "EMAIL":
-
         print(
-            "\nOnly the email domain was investigated. "
+            "\\nNOTE: Only the email domain was investigated. "
             "The sender and message content were not authenticated."
         )
 
-    print(
-        "\nA clean database result does not guarantee safety."
-    )
+    print("\\nA clean database result does not guarantee safety.")
 
+    # Technical reports appear after the final verdict.
+    print("\\n" + "=" * 55)
+    print("             TECHNICAL INVESTIGATION")
     print("=" * 55)
 
+    display_result("DNS REPORT", results["DNS"])
+    display_result("RDAP REPORT", results["RDAP"])
+    display_result("VIRUSTOTAL DOMAIN REPORT", results["VirusTotal"])
+
+    if kind == "URL":
+        display_result("GOOGLE SAFE BROWSING REPORT", results["Google"])
+        display_result("VIRUSTOTAL URL REPORT", results["VirusTotal URL"])
+
+    print("\\n" + "=" * 55)
 
 # =========================================
 # USER MENU
