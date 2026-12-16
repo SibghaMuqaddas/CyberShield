@@ -1,16 +1,15 @@
-import tkinter as tk
-from tkinter import scrolledtext
-import threading
-import re
-from io import StringIO
-from contextlib import redirect_stdout
 
+import tkinter as tk
+from tkinter import scrolledtext, messagebox
+from contextlib import redirect_stdout
+from io import StringIO
+import threading
 import phsishing
 
 
-# =========================
-# CYBERSHIELD THEME
-# =========================
+# ==========================================
+# CYBERSHIELD COLOR THEME
+# ==========================================
 
 BG = "#050914"
 PANEL = "#0B1426"
@@ -23,130 +22,197 @@ LIGHT_BLUE = "#8CCBFF"
 
 WHITE = "#F1F6FF"
 MUTED = "#8294B2"
-
-GREEN = "#00FF88"
-ORANGE = "#FFAA00"
-RED = "#FF3333"
-
 BORDER = "#1B355A"
 
 
-# =========================
+# ==========================================
 # MAIN WINDOW
-# =========================
+# ==========================================
 
 root = tk.Tk()
-
 root.title("CyberShield | Phishing Detection System")
 root.geometry("950x700")
 root.minsize(800, 600)
 root.configure(bg=BG)
 
 
-# =========================
+# ==========================================
 # HEADER
-# =========================
+# ==========================================
 
 header = tk.Frame(root, bg=BG)
-header.pack(fill="x", padx=30, pady=(25, 10))
+header.pack(fill="x", padx=35, pady=(25, 10))
 
-title = tk.Label(
+logo = tk.Label(
     header,
-    text="CYBERSHIELD",
-    font=("Segoe UI", 27, "bold"),
+    text="⬡",
+    font=("Segoe UI", 38, "bold"),
     fg=BRIGHT_BLUE,
     bg=BG
 )
-title.pack(anchor="w")
+logo.pack(side="left", padx=(0, 12))
 
-subtitle = tk.Label(
-    header,
-    text="ADVANCED PHISHING DETECTION SYSTEM",
-    font=("Segoe UI", 10, "bold"),
-    fg=MUTED,
+heading_frame = tk.Frame(header, bg=BG)
+heading_frame.pack(side="left")
+
+tk.Label(
+    heading_frame,
+    text="CYBERSHIELD",
+    font=("Segoe UI", 27, "bold"),
+    fg=WHITE,
+    bg=BG
+).pack(anchor="w")
+
+tk.Label(
+    heading_frame,
+    text="ADVANCED EMAIL & URL THREAT DETECTION",
+    font=("Segoe UI", 9, "bold"),
+    fg=LIGHT_BLUE,
+    bg=BG
+).pack(anchor="w", pady=(2, 0))
+
+
+# System status
+status_frame = tk.Frame(header, bg=BG)
+status_frame.pack(side="right", anchor="center")
+
+status_dot = tk.Label(
+    status_frame,
+    text="●",
+    font=("Segoe UI", 11),
+    fg="#20D99A",
     bg=BG
 )
-subtitle.pack(anchor="w", pady=(2, 0))
-
-
-# =========================
-# STATUS
-# =========================
-
-status_frame = tk.Frame(root, bg=BG)
-status_frame.pack(fill="x", padx=32, pady=(8, 15))
+status_dot.pack(side="left", padx=(0, 6))
 
 status_label = tk.Label(
     status_frame,
-    text="● SYSTEM READY",
-    font=("Segoe UI", 10, "bold"),
-    fg=GREEN,
+    text="SYSTEM READY",
+    font=("Segoe UI", 9, "bold"),
+    fg="#20D99A",
     bg=BG
 )
-status_label.pack(anchor="w")
+status_label.pack(side="left")
 
 
-# =========================
+# ==========================================
+# DIVIDER
+# ==========================================
+
+tk.Frame(
+    root,
+    bg=BORDER,
+    height=1
+).pack(fill="x", padx=35, pady=12)
+
+
+# ==========================================
+# MAIN CONTENT
+# ==========================================
+
+main = tk.Frame(root, bg=BG)
+main.pack(fill="both", expand=True, padx=35, pady=10)
+
+tk.Label(
+    main,
+    text="THREAT ANALYSIS",
+    font=("Segoe UI", 15, "bold"),
+    fg=WHITE,
+    bg=BG
+).pack(anchor="w")
+
+tk.Label(
+    main,
+    text="Enter an email address or URL to investigate potential threats.",
+    font=("Segoe UI", 10),
+    fg=MUTED,
+    bg=BG
+).pack(anchor="w", pady=(4, 15))
+
+
+# ==========================================
 # INPUT PANEL
-# =========================
+# ==========================================
 
 input_panel = tk.Frame(
-    root,
+    main,
     bg=PANEL,
     highlightbackground=BORDER,
     highlightthickness=1
 )
-input_panel.pack(fill="x", padx=30, pady=10)
+input_panel.pack(fill="x", pady=(0, 18))
 
-input_title = tk.Label(
+tk.Label(
     input_panel,
-    text="TARGET ANALYSIS",
-    font=("Segoe UI", 12, "bold"),
+    text="TARGET EMAIL OR URL",
+    font=("Segoe UI", 9, "bold"),
     fg=LIGHT_BLUE,
     bg=PANEL
-)
-input_title.pack(anchor="w", padx=20, pady=(15, 8))
+).pack(anchor="w", padx=18, pady=(15, 8))
+
 
 input_box = tk.Entry(
     input_panel,
-    font=("Segoe UI", 13),
+    font=("Consolas", 13),
     bg=INPUT_BG,
     fg=WHITE,
     insertbackground=WHITE,
     relief="flat",
-    highlightthickness=1,
-    highlightbackground=BORDER,
-    highlightcolor=BLUE
+    bd=0
 )
-input_box.pack(fill="x", padx=20, ipady=12)
+input_box.pack(fill="x", padx=18, ipady=12)
 
-placeholder = "Paste an email address or website URL here..."
-
-
-def add_placeholder(event=None):
-    if not input_box.get().strip():
-        input_box.insert(0, placeholder)
-        input_box.config(fg=MUTED)
+PLACEHOLDER = "Enter email address or website URL..."
+input_box.insert(0, PLACEHOLDER)
 
 
-def remove_placeholder(event=None):
-    if input_box.get() == placeholder:
+def clear_placeholder(event):
+    if input_box.get() == PLACEHOLDER:
         input_box.delete(0, tk.END)
-        input_box.config(fg=WHITE)
 
 
-input_box.insert(0, placeholder)
-input_box.config(fg=MUTED)
-
-input_box.bind("<FocusIn>", remove_placeholder)
-input_box.bind("<FocusOut>", add_placeholder)
+def restore_placeholder(event):
+    if not input_box.get().strip():
+        input_box.insert(0, PLACEHOLDER)
 
 
-# =========================
-# SCAN BUTTON
-# =========================
+input_box.bind("<FocusIn>", clear_placeholder)
+input_box.bind("<FocusOut>", restore_placeholder)
+
+
+# ==========================================
+# SCAN FUNCTIONS
+# ==========================================
+
+def set_status(message, color):
+    status_label.config(text=message, fg=color)
+    status_dot.config(fg=color)
+
+
+def finish_scan(report):
+
+    # Convert escaped newline sequences into real line breaks.
+    # Also handle escaped carriage returns if present.
+    report = report.replace("\\r\\n", "\n")
+    report = report.replace("\\n", "\n")
+    report = report.replace("\\r", "\n")
+
+    results.config(state="normal")
+    results.delete("1.0", tk.END)
+    results.insert(tk.END, report)
+    results.config(state="disabled")
+
+    scan_button.config(
+        text="SCAN FOR THREATS",
+        state="normal",
+        bg=BLUE
+    )
+
+    set_status("SYSTEM READY", "#20D99A")
+
 
 def scan_worker(value):
+
     output = StringIO()
 
     try:
@@ -156,223 +222,173 @@ def scan_worker(value):
         report = output.getvalue()
 
         if not report.strip():
-            report = "The scanner completed but did not return any report."
+            report = "The scan completed, but no report was returned."
 
     except Exception as error:
-        report = f"SCAN ERROR:\n{error}"
+        report = f"SCAN ERROR\n\n{error}"
 
     root.after(0, finish_scan, report)
 
 
 def run_scan():
+
     value = input_box.get().strip()
 
-    if not value or value == placeholder:
-        status_label.config(
-            text="● PLEASE ENTER AN EMAIL OR URL",
-            fg=ORANGE
+    if not value or value == PLACEHOLDER:
+        messagebox.showwarning(
+            "Input Required",
+            "Please enter an email address or URL."
         )
         return
 
+    scan_button.config(
+        text="SCANNING...",
+        state="disabled",
+        bg="#174477"
+    )
+
+    set_status("INVESTIGATING...", BRIGHT_BLUE)
+
     results.config(state="normal")
     results.delete("1.0", tk.END)
-    results.insert(tk.END, "\n   ANALYZING TARGET...\n")
+    results.insert(
+        tk.END,
+        "\n\n"
+        "       CYBERSHIELD INVESTIGATION IN PROGRESS\n\n"
+        "       Analyzing the submitted target...\n"
+        "       Please wait for the scan to complete."
+    )
     results.config(state="disabled")
 
-    scan_button.config(state="disabled", text="SCANNING...")
-    status_label.config(text="● ANALYSIS IN PROGRESS", fg=ORANGE)
-
-    thread = threading.Thread(
+    threading.Thread(
         target=scan_worker,
         args=(value,),
         daemon=True
-    )
-    thread.start()
+    ).start()
 
+
+# ==========================================
+# SCAN BUTTON
+# ==========================================
+
+button_frame = tk.Frame(input_panel, bg=PANEL)
+button_frame.pack(fill="x", padx=18, pady=15)
 
 scan_button = tk.Button(
-    input_panel,
-    text="START SCAN",
-    font=("Segoe UI", 12, "bold"),
+    button_frame,
+    text="SCAN FOR THREATS",
+    font=("Segoe UI", 10, "bold"),
     bg=BLUE,
     fg=WHITE,
     activebackground=BRIGHT_BLUE,
     activeforeground=WHITE,
     relief="flat",
+    bd=0,
     cursor="hand2",
     command=run_scan
 )
-scan_button.pack(fill="x", padx=20, pady=18, ipady=8)
+scan_button.pack(fill="x", ipady=11)
 
 
-# =========================
+# ==========================================
 # RESULTS PANEL
-# =========================
+# ==========================================
 
-results_panel = tk.Frame(
-    root,
-    bg=PANEL,
-    highlightbackground=BORDER,
-    highlightthickness=1
-)
-results_panel.pack(
-    fill="both",
-    expand=True,
-    padx=30,
-    pady=(10, 20)
-)
+results_heading = tk.Frame(main, bg=BG)
+results_heading.pack(fill="x", pady=(0, 9))
 
-results_title = tk.Label(
-    results_panel,
-    text="SCAN RESULTS",
+tk.Label(
+    results_heading,
+    text="SCAN REPORT",
     font=("Segoe UI", 12, "bold"),
+    fg=WHITE,
+    bg=BG
+).pack(side="left")
+
+tk.Label(
+    results_heading,
+    text="LIVE OUTPUT",
+    font=("Segoe UI", 8, "bold"),
     fg=LIGHT_BLUE,
-    bg=PANEL
-)
-results_title.pack(anchor="w", padx=20, pady=(15, 10))
+    bg=BG
+).pack(side="right")
 
 
 results = scrolledtext.ScrolledText(
-    results_panel,
+    main,
     font=("Consolas", 10),
     bg=OUTPUT_BG,
-    fg=WHITE,
+    fg="#D6E7FF",
     insertbackground=WHITE,
+    selectbackground="#174477",
     relief="flat",
+    bd=0,
     wrap=tk.WORD,
-    padx=15,
+    padx=16,
     pady=15,
-    state="disabled"
-)
-results.pack(
-    fill="both",
-    expand=True,
-    padx=15,
-    pady=(0, 15)
+    height=17,
+    highlightbackground=BORDER,
+    highlightthickness=1
 )
 
+results.pack(fill="both", expand=True)
 
-# =========================
-# VERDICT FORMATTING
-# =========================
-
-results.tag_configure(
-    "safe_verdict",
-    font=("Segoe UI", 40, "bold"),
-    foreground=GREEN,
-    justify="center",
-    spacing1=12,
-    spacing3=12
+results.insert(
+    tk.END,
+    "\n\n"
+    "       ┌─────────────────────────────────────────────┐\n"
+    "       │                                             │\n"
+    "       │              CYBERSHIELD                    │\n"
+    "       │                                             │\n"
+    "       │          THREAT DETECTION CONSOLE           │\n"
+    "       │                                             │\n"
+    "       │       Enter a target above to begin.        │\n"
+    "       │                                             │\n"
+    "       └─────────────────────────────────────────────┘\n"
 )
 
-results.tag_configure(
-    "suspicious_verdict",
-    font=("Segoe UI", 40, "bold"),
-    foreground=ORANGE,
-    justify="center",
-    spacing1=12,
-    spacing3=12
-)
-
-results.tag_configure(
-    "highrisk_verdict",
-    font=("Segoe UI", 40, "bold"),
-    foreground=RED,
-    justify="center",
-    spacing1=12,
-    spacing3=12
-)
+results.config(state="disabled")
 
 
-# =========================
-# FINISH SCAN
-# =========================
+# ==========================================
+# FOOTER
+# ==========================================
 
-def finish_scan(report):
+footer = tk.Frame(root, bg=BG)
+footer.pack(fill="x", padx=35, pady=(12, 18))
 
-    scan_button.config(
-        state="normal",
-        text="START SCAN"
-    )
+tk.Frame(
+    footer,
+    bg=BORDER,
+    height=1
+).pack(fill="x", pady=(0, 10))
 
-    status_label.config(
-        text="● SCAN COMPLETE",
-        fg=GREEN
-    )
+tk.Label(
+    footer,
+    text="CYBERSHIELD  |  PHISHING DETECTION SYSTEM",
+    font=("Segoe UI", 8, "bold"),
+    fg=MUTED,
+    bg=BG
+).pack(side="left")
 
-    # Normalize escaped line breaks
-    report = report.replace("\\r\\n", "\n")
-    report = report.replace("\\n", "\n")
-    report = report.replace("\\r", "\n")
-
-    # Find the final verdict
-    verdict_match = re.search(
-        r"(?:FINAL\s+VERDICT|OVERALL\s+VERDICT|VERDICT)"
-        r"\s*[:\-]?\s*(HIGH\s+RISK|SUSPICIOUS|SAFE)",
-        report,
-        re.IGNORECASE
-    )
-
-    results.config(state="normal")
-    results.delete("1.0", tk.END)
-
-    if verdict_match:
-
-        verdict = re.sub(
-            r"\s+",
-            " ",
-            verdict_match.group(1).upper()
-        )
-
-        if verdict == "SAFE":
-            tag = "safe_verdict"
-
-        elif verdict == "SUSPICIOUS":
-            tag = "suspicious_verdict"
-
-        else:
-            tag = "highrisk_verdict"
-
-        results.insert(
-            tk.END,
-            "\n" + verdict + "\n\n",
-            tag
-        )
-
-        # Remove the original verdict line
-        report = (
-            report[:verdict_match.start()]
-            + report[verdict_match.end():]
-        )
-
-    results.insert(tk.END, report)
-
-    results.config(state="disabled")
+tk.Label(
+    footer,
+    text="SECURITY ANALYSIS CONSOLE",
+    font=("Segoe UI", 8),
+    fg=LIGHT_BLUE,
+    bg=BG
+).pack(side="right")
 
 
-# =========================
+# ==========================================
 # KEYBOARD SHORTCUT
-# =========================
+# ==========================================
 
 root.bind("<Return>", lambda event: run_scan())
 
 
-# =========================
-# FOOTER
-# =========================
-
-footer = tk.Label(
-    root,
-    text="CYBERSHIELD  |  PHISHING DETECTION & SECURITY ANALYSIS",
-    font=("Segoe UI", 8),
-    fg=MUTED,
-    bg=BG
-)
-footer.pack(pady=(0, 10))
-
-
-# =========================
+# ==========================================
 # START APPLICATION
-# =========================
+# ==========================================
 
 root.mainloop()
